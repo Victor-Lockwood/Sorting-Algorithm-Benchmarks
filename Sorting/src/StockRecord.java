@@ -6,43 +6,61 @@ public class StockRecord {
      * Ticker for the stock record.
      */
     private String ticker;
+    public String getTicker() { return this.ticker; }
 
     /**
      * Date of the stock record collected.  Expects a clean version after CSV load.
      */
     private int date;
+    public int getDate() { return this.date; }
 
     /**
      * Stock record's low for the day.
      */
     private double low;
+    public double getLow() { return this.low; }
 
     /**
      * Stock record's opening value.
      */
     private double open;
+    public double getOpen() { return this.open; }
 
     /**
      * Number of shares traded for the day.
      */
-    private int volume;
+    private double volume;
+
+    public double getVolume() { return volume; }
 
     /**
      * Stock record's high value during the day.
      */
     private double high;
+    public double getHigh() { return this.high; }
 
     /**
      * Stock record's closing value.
      */
     private double close;
+    public double getClose() { return this.close; }
 
     /**
      * Stock record's adjusted closing value for the day.
      */
     private double adjustedClose;
+    public double getAdjustedClose() { return this.adjustedClose; }
 
-    public StockRecord(String ticker, String dateString, double low, double open, int volume, double high, double close, double adjClose) {
+    /**
+     *
+     */
+    private String marketId;
+    public String getMarketId() { return this.marketId; }
+
+    private String hashKey = "";
+    public String getHashKey() { return this.hashKey; }
+
+    public StockRecord(String ticker, String dateString, double low, double open, double volume, double high, double close, double adjClose, String marketId) {
         this.ticker = ticker;
         this.date = intDateFromDateString(dateString);
         this.low = low;
@@ -51,6 +69,9 @@ public class StockRecord {
         this.high = high;
         this.close = close;
         this.adjustedClose = adjClose;
+        this.marketId = marketId;
+
+        this.hashKey = this.ticker + this.marketId + this.date;
     }
 
     /**
