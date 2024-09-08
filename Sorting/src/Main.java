@@ -26,14 +26,14 @@ public class Main {
     static final String SP500_PATH = "stock_market_data//" + SP500_ID + "//csv//";
 
     /**
-     * HashSet of strings holding the hashKey values of each StockRecord object.  Used to check for duplicates.
+     * Holds the hashKey values of each StockRecord object.  Used to check for duplicates.
      */
     static HashSet<String> stockRecordHashSet = new HashSet<>();
 
     /**
      * Loads data from CSVs into StockRecord objects.
      */
-    public static StockRecord[] loadData() throws IOException {
+    public static List<StockRecord> loadData() throws IOException {
         List<StockRecord> stockRecords = new ArrayList<>();
 
         System.out.println("*** LOADING FORBES DATA ***");
@@ -48,8 +48,7 @@ public class Main {
         System.out.println("*** LOADING SP500 DATA ***");
         stockRecords.addAll(loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID));
 
-        StockRecord[] stockRecordArray = new StockRecord[stockRecords.size()];
-        return stockRecords.toArray(stockRecordArray);
+        return stockRecords;
     }
 
     /**
@@ -74,6 +73,13 @@ public class Main {
                         .map(line -> Arrays.asList(line.split(",")))
                         .collect(Collectors.toList());
             }
+
+            String highestDate = "";
+            String lowestDate = "";
+            double highestVal = -1;
+            double lowestVal = -1;
+            double volumeAggregate = 0;
+            int counter = 0;
 
             //Get rid of header line
             records.remove(0);
@@ -111,10 +117,39 @@ public class Main {
                 if(!stockRecordHashSet.contains(stockRecord.getHashKey())) {
                     stockRecords.add(stockRecord);
                     stockRecordHashSet.add(stockRecord.getHashKey());
+                    counter++;
                 } else {
                     System.out.println("Duplicate record " + stockRecord.getHashKey() + " found.  Skipping.");
+                    continue;
                 }
+
+                //TODO: See if we need to process this after the fact
+
+                //Update lowest and highest dates if applicable
+                if(lowestDate.isEmpty() || stockRecord.getDate() < StockRecord.intDateFromDateString(lowestDate)) {
+                    lowestDate = record.get(0);
+                } else if(highestDate.isEmpty() || stockRecord.getDate() > StockRecord.intDateFromDateString(highestDate)) {
+                    highestDate = record.get(0);
+                }
+
+                //Update lowest and highest vals if applicable
+                if(stockRecord.getLow() < lowestVal || lowestVal == -1) {
+                    lowestVal = stockRecord.getLow();
+                }
+                if(stockRecord.getHigh() > highestVal || highestVal == -1) {
+                    highestVal = stockRecord.getHigh();
+                }
+
+                volumeAggregate += stockRecord.getVolume();
             }
+
+            double averageVolume = volumeAggregate / counter;
+
+            System.out.println("Ticker: " + ticker + "\n" +
+                    "Date range: " + lowestDate + " - " + highestDate + "\n" +
+                    "Lowest value: " + lowestVal + "\n" +
+                    "Highest value: " + highestVal + "\n" +
+                    "Average volume: " + averageVolume + "\n");
         }
 
         return stockRecords;
@@ -136,8 +171,8 @@ public class Main {
 
 
     public static void main(String[] args) throws IOException {
-        StockRecord[] stockRecords = loadData();
+        List<StockRecord> stockRecords = loadData();
 
-        System.out.println("Data load completed.  Loaded " + stockRecords.length + " records.");
+        System.out.println("Data load completed.  Loaded " + stockRecords.size() + " records.");
     }
 }
