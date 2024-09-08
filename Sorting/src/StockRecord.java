@@ -52,11 +52,14 @@ public class StockRecord {
     public double getAdjustedClose() { return this.adjustedClose; }
 
     /**
-     *
+     * The name of the market the stock was traded under.
      */
     private String marketId;
     public String getMarketId() { return this.marketId; }
 
+    /**
+     * Includes ticker, marketId and the date.  Used to check for duplicate records.
+     */
     private String hashKey = "";
     public String getHashKey() { return this.hashKey; }
 
@@ -89,6 +92,7 @@ public class StockRecord {
             reformattedDate = dateParts[2] + dateParts[1] + dateParts[0];
             date = Integer.parseInt(reformattedDate);
         } else {
+            //Sanity check.  Seems to be fine but you never know.
             System.out.println("New date format to cover: " + dateString);
         }
 

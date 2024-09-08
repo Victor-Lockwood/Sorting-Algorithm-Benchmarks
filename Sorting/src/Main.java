@@ -7,9 +7,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static java.util.List.of;
+//Track memory usage: watch -n 5 free -m
 
 public class Main {
+
+    //Constants for market IDs and directory paths.  Make sure IDs match directory names.
 
     static final String FORBES_ID = "forbes2000";
     static final String FORBES_PATH = "stock_market_data//" + FORBES_ID + "//csv//";
@@ -23,8 +25,15 @@ public class Main {
     static final String SP500_ID = "sp500";
     static final String SP500_PATH = "stock_market_data//" + SP500_ID + "//csv//";
 
-    // Loads data from CSVs into their appropriate objects
-    public static void loadData() throws IOException {
+    /**
+     * HashSet of strings holding the hashKey values of each StockRecord object.  Used to check for duplicates.
+     */
+    static HashSet<String> stockRecordHashSet = new HashSet<>();
+
+    /**
+     * Loads data from CSVs into StockRecord objects.
+     */
+    public static List<StockRecord> loadData() throws IOException {
         List<StockRecord> stockRecords = new ArrayList<>();
 
         System.out.println("*** LOADING FORBES DATA ***");
@@ -38,15 +47,28 @@ public class Main {
 
         System.out.println("*** LOADING SP500 DATA ***");
         stockRecords.addAll(loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID));
+
+        return stockRecords;
     }
 
-    public static List<StockRecord> loadCsvs(List<String> csvList, String directory, String marketId) throws IOException {
+    /**
+     * Load the data from the CSV of a given market into StockRecord objects, ignoring duplicates and errors due to formatting.
+     * @param csvList The list of the names of CSVs for the given market.
+     * @param directoryPath The path to the directory holding the CSVs.
+     * @param marketId The market of the stocks being processed.
+     * @return A list of the loaded StockRecord objects for the given market loaded from the CSV.
+     */
+    public static List<StockRecord> loadCsvs(List<String> csvList, String directoryPath, String marketId) throws IOException {
         List<StockRecord> stockRecords = new ArrayList<>();
 
         for(String csv: csvList) {
+            //Strip out the .csv extension to get the ticker name.
             String ticker = csv.substring(0, csv.indexOf("."));
             List<List<String>> records;
-            try(BufferedReader reader = Files.newBufferedReader(Paths.get(directory +csv))) {
+
+            //Grab all the lines from the CSV file
+            //Snagged from here: https://www.baeldung.com/java-csv-file-array
+            try(BufferedReader reader = Files.newBufferedReader(Paths.get(directoryPath +csv))) {
                 records = reader.lines()
                         .map(line -> Arrays.asList(line.split(",")))
                         .collect(Collectors.toList());
@@ -55,13 +77,12 @@ public class Main {
             //Get rid of header line
             records.remove(0);
 
-            int i = 0;
+            //Turn the strings into objects
             for(List<String> record: records) {
+                //Missing columns, move on.
                 if(record.size() < 7) continue;
                 StockRecord stockRecord;
 
-                //System.out.println("Record " + i + ": " + record);
-                i++;
                 try {
                     stockRecord = new StockRecord(
                             ticker,
@@ -76,17 +97,22 @@ public class Main {
                     );
                 } catch (Exception e) {
 
-                    //Someone put something stupid in the sheet and we don't care about it.
-                    System.out.println("Failed on " + ticker + " record in " + directory);
+                    //Someone put something stupid in the sheet, and we don't care about it.
+                    System.out.println("Failed on " + ticker + " record in " + directoryPath);
                     System.out.println(record);
                     System.out.println(csv);
                     System.out.println("Throwing record out.");
-                    //e.printStackTrace();
 
                     continue;
                 }
 
-                stockRecords.add(stockRecord);
+                //Check for duplicate and add to list if none
+                if(!stockRecordHashSet.contains(stockRecord.getHashKey())) {
+                    stockRecords.add(stockRecord);
+                    stockRecordHashSet.add(stockRecord.getHashKey());
+                } else {
+                    System.out.println("Duplicate record " + stockRecord.getHashKey() + " found.  Skipping.");
+                }
             }
         }
 
@@ -96,17 +122,21 @@ public class Main {
 
     /**
      * Get this list of CSV names in the given directory.
-     * @param directory Directory to list the files for.
-     * @return
+     * @param directoryPath Path to directory to list the files for.
+     * @return The names of the CSVs in the directory.
      */
     //Code from here: https://www.baeldung.com/java-list-directory-files
-    public static List<String> getCsvNames(String directory) {
-        return Stream.of(Objects.requireNonNull(new File(directory).listFiles()))
+    public static List<String> getCsvNames(String directoryPath) {
+        return Stream.of(Objects.requireNonNull(new File(directoryPath).listFiles()))
                 .filter(file -> !file.isDirectory())
                 .map(File::getName)
                 .collect(Collectors.toList());
     }
+
+
     public static void main(String[] args) throws IOException {
-        loadData();
+        List<StockRecord> stockRecords = loadData();
+
+        System.out.println("Data load completed.  Loaded " + stockRecords.size() + " records.");
     }
 }
