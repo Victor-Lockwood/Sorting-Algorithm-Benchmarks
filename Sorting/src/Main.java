@@ -113,6 +113,7 @@ public class Main {
                     continue;
                 }
 
+
                 //Check for duplicate and add to list if none
                 if(!stockRecordHashSet.contains(stockRecord.getHashKey())) {
                     stockRecords.add(stockRecord);
