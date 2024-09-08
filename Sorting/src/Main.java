@@ -33,7 +33,7 @@ public class Main {
     /**
      * Loads data from CSVs into StockRecord objects.
      */
-    public static List<StockRecord> loadData() throws IOException {
+    public static StockRecord[] loadData() throws IOException {
         List<StockRecord> stockRecords = new ArrayList<>();
 
         System.out.println("*** LOADING FORBES DATA ***");
@@ -48,7 +48,8 @@ public class Main {
         System.out.println("*** LOADING SP500 DATA ***");
         stockRecords.addAll(loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID));
 
-        return stockRecords;
+        StockRecord[] stockRecordArray = new StockRecord[stockRecords.size()];
+        return stockRecords.toArray(stockRecordArray);
     }
 
     /**
@@ -135,8 +136,8 @@ public class Main {
 
 
     public static void main(String[] args) throws IOException {
-        List<StockRecord> stockRecords = loadData();
+        StockRecord[] stockRecords = loadData();
 
-        System.out.println("Data load completed.  Loaded " + stockRecords.size() + " records.");
+        System.out.println("Data load completed.  Loaded " + stockRecords.length + " records.");
     }
 }
