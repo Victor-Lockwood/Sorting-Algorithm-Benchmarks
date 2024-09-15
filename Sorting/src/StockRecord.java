@@ -85,6 +85,11 @@ public class StockRecord {
     public static int intDateFromDateString(String dateString) {
 
         String[] dateParts = dateString.split("-");
+
+        if(dateParts.length < 3) {
+            dateParts = dateString.split("/");
+            System.out.println("Date format is DD/MM/YYYY");
+        }
         int date = -1;
         String reformattedDate = "";
         if(dateParts[2].length() == 4) {
