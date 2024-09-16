@@ -30,6 +30,10 @@ public class Main {
      */
     static HashSet<String> stockRecordHashSet = new HashSet<>();
 
+    /**
+     * Upperbound of our test array for debug purposes.
+     */
+    static final int DEBUG_ARRAY_SIZE = 5000;
 
     //** COMMANDLINE ARGS
 
@@ -50,16 +54,18 @@ public class Main {
         List<StockRecord> stockRecords = new ArrayList<>();
 
         System.out.println("*** LOADING FORBES DATA ***");
-        stockRecords.addAll(loadCsvs(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, isVerbose));
+        stockRecords.addAll(loadCsvs(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, isVerbose, -1));
 
         System.out.println("*** LOADING NASDAQ DATA ***");
-        stockRecords.addAll(loadCsvs(getCsvNames(NASDAQ_PATH), NASDAQ_PATH, NASDAQ_ID, isVerbose));
+        stockRecords.addAll(loadCsvs(getCsvNames(NASDAQ_PATH), NASDAQ_PATH, NASDAQ_ID, isVerbose, -1));
 
         System.out.println("*** LOADING NYSE DATA ***");
-        stockRecords.addAll(loadCsvs(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, isVerbose));
+        stockRecords.addAll(loadCsvs(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, isVerbose, -1));
 
         System.out.println("*** LOADING SP500 DATA ***");
-        stockRecords.addAll(loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose));
+        stockRecords.addAll(loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, -1));
+
+        System.out.println("Data load completed.  Loaded " + stockRecords.size() + " records.");
 
         return stockRecords;
     }
@@ -70,7 +76,7 @@ public class Main {
      * @throws IOException Sometimes the data might be goofy.
      */
     public static List<StockRecord> loadSubset() throws IOException {
-        return loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose);
+        return loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, DEBUG_ARRAY_SIZE);
     }
 
     /**
@@ -80,10 +86,13 @@ public class Main {
      * @param marketId The market of the stocks being processed.
      * @return A list of the loaded StockRecord objects for the given market loaded from the CSV.
      */
-    public static List<StockRecord> loadCsvs(List<String> csvList, String directoryPath, String marketId, boolean verbose) throws IOException {
+    public static List<StockRecord> loadCsvs(List<String> csvList, String directoryPath, String marketId, boolean verbose, int upperBound) throws IOException {
         List<StockRecord> stockRecords = new ArrayList<>();
 
+        int recordCounter = 0;
+
         for(String csv: csvList) {
+
             //Strip out the .csv extension to get the ticker name.
             String ticker = csv.substring(0, csv.indexOf("."));
             List<List<String>> records;
@@ -149,6 +158,8 @@ public class Main {
                     stockRecords.add(stockRecord);
                     stockRecordHashSet.add(stockRecord.getHashKey());
                     counter++;
+                    recordCounter++;
+                    if(upperBound != -1 && recordCounter >= upperBound) return stockRecords;
                 } else {
                     System.out.println("Duplicate record " + stockRecord.getHashKey() + " found.  Skipping.");
                     continue;
@@ -220,16 +231,39 @@ public class Main {
 
         List<StockRecord> stockRecords;
         if(isDebug) {
-            System.out.println("** DEBUG MODE - LOADING SP500 RECORDS ONLY **");
+            System.out.println("** DEBUG MODE - LOADING FIRST " + DEBUG_ARRAY_SIZE + " OF SP500 RECORDS ONLY **");
             stockRecords = loadSubset();
+
+            System.out.println("RANDOMIZING");
+            Collections.shuffle(stockRecords);
+
+            //No fear, we can use this later after we've already sorted:
+            // Collectons.shuffle(Arrays.asList(solutionArray));
+            // https://stackoverflow.com/questions/1519736/random-shuffling-of-an-array
+            StockRecord[] array = stockRecords.toArray(new StockRecord[0]);
+
+            //Make sure we're not already in order.
+            if(!Sorting.validateRecords(array)) {
+                System.out.println("Records not in order.  Randomization succeeded.");
+            } else {
+                System.out.println("Records already in order. Randomization failed.");
+            }
+
+
+            System.out.println("\n** INSERTION SORT **");
+            Sorting.InsertionSort(array);
+            System.out.println("Insertion sort complete.");
+
+            if(Sorting.validateRecords(array)) {
+                System.out.println("Sort validation successful.");
+            } else {
+                System.out.println("Sort validation failed.");
+            }
+
+
         } else {
             stockRecords = loadData();
         }
 
-        System.out.println("First record: " + stockRecords.get(0).getHashKey());
-        Collections.shuffle(stockRecords);
-        System.out.println("First record after shuffle: " + stockRecords.get(0).getHashKey());
-
-        System.out.println("Data load completed.  Loaded " + stockRecords.size() + " records.");
     }
 }
