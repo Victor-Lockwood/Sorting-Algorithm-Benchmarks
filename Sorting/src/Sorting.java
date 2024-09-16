@@ -36,4 +36,19 @@ public class Sorting {
 
         return true;
     }
+
+    /**
+     * Make sure everything's in reverse order
+     * @param records Records to validate.
+     */
+    public static boolean validateRecordsReversed(StockRecord[] records) {
+        int size = records.length;
+
+        for(int i = 0; i < size - 1; i++) {
+            if(records[i].getDate() < records[i + 1].getDate())
+                return false;
+        }
+
+        return true;
+    }
 }

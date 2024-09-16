@@ -251,6 +251,7 @@ public class Main {
 
 
             System.out.println("\n** INSERTION SORT **");
+            // Randomized array for insertion sort
             Sorting.InsertionSort(array);
             System.out.println("Insertion sort complete.");
 
@@ -260,6 +261,34 @@ public class Main {
                 System.out.println("Sort validation failed.");
             }
 
+            // Already sorted array for insertion sort
+            System.out.println("\nRunning insertion sort on already sorted list.");
+            Sorting.InsertionSort(array);
+            System.out.println("Insertion sort complete.");
+
+            if(Sorting.validateRecords(array)) {
+                System.out.println("Sort validation successful.");
+            } else {
+                System.out.println("Sort validation failed.");
+            }
+
+            // Reversed list
+            Collections.reverse(Arrays.asList(array));
+            if(Sorting.validateRecordsReversed(array)) {
+                System.out.println("Array is reversed.");
+            } else {
+                System.out.println("Array is not reversed. Failure.");
+            }
+
+            System.out.println("\nRunning insertion sort on reversed list.");
+            Sorting.InsertionSort(array);
+            System.out.println("Insertion sort complete.");
+
+            if(Sorting.validateRecords(array)) {
+                System.out.println("Sort validation successful.");
+            } else {
+                System.out.println("Sort validation failed.");
+            }
 
         } else {
             stockRecords = loadData();
