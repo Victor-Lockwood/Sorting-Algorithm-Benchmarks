@@ -32,7 +32,6 @@ public class Sorting {
      * Run InsertionSort on randomized, sorted and reversed lists.
      * @param records StockRecord objects to be sorted.
      */
-    //TODO: Add time metrics
     //TODO: Output results to file, format is DD/MM/YYYY (Ticker, MarketID), ...
     public static void InsertionSortAllCases(StockRecord[] records) {
         System.out.println("\n** INSERTION SORT **");
@@ -41,7 +40,13 @@ public class Sorting {
         Collections.shuffle(Arrays.asList(records));
 
         System.out.println("Running on randomized data.");
+
+        long startTime = System.nanoTime();
         Sorting.InsertionSort(records);
+        long elapsed = System.nanoTime() - startTime;
+        double inSeconds = (double) elapsed / (Math.pow(10,9));
+        System.out.println("Insertion sort took " + inSeconds + " seconds (" + elapsed + " nanoseconds).");
+
         System.out.println("Insertion sort complete.");
 
         if(Sorting.validateRecords(records)) {
@@ -52,7 +57,13 @@ public class Sorting {
 
         // Already sorted array for insertion sort
         System.out.println("\nRunning insertion sort on already sorted list.");
+
+        startTime = System.nanoTime();
         Sorting.InsertionSort(records);
+        elapsed = System.nanoTime() - startTime;
+        inSeconds = (double) elapsed / (Math.pow(10,9));
+        System.out.println("Insertion sort took " + inSeconds + " seconds (" + elapsed + " nanoseconds).");
+
         System.out.println("Insertion sort complete.");
 
         if(Sorting.validateRecords(records)) {
@@ -65,7 +76,13 @@ public class Sorting {
         Collections.reverse(Arrays.asList(records));
 
         System.out.println("\nRunning insertion sort on reversed list.");
+
+        startTime = System.nanoTime();
         Sorting.InsertionSort(records);
+        elapsed = System.nanoTime() - startTime;
+        inSeconds = (double) elapsed / (Math.pow(10,9));
+        System.out.println("Insertion sort took " + inSeconds + " seconds (" + elapsed + " nanoseconds).");
+
         System.out.println("Insertion sort complete.");
 
         if(Sorting.validateRecords(records)) {
