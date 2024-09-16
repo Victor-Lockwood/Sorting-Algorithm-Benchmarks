@@ -240,7 +240,17 @@ public class Main {
 
         StockRecord[] recordsArray = stockRecords.values().toArray(new StockRecord[0]);
 
-        Sorting.InsertionSortAllCases(recordsArray);
+//        Sorting.InsertionSortAllCases(recordsArray);
+        Collections.shuffle(Arrays.asList(recordsArray));
+        Random random = new Random();
+        Sorting.quickSort(recordsArray, 0, recordsArray.length - 1, random);
+
+        if(Sorting.validateRecords(recordsArray)) {
+            System.out.println("Sorted successfully.");
+        } else {
+            System.out.println("Something goofed.");
+        }
+
 
         System.out.println("Finished all runs.");
     }
