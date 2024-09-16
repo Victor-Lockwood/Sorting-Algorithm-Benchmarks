@@ -86,6 +86,7 @@ public class Main {
      * @param marketId The market of the stocks being processed.
      * @return A list of the loaded StockRecord objects for the given market loaded from the CSV.
      */
+    // TODO: Calculate averages after full data load and save to a file.
     public static List<StockRecord> loadCsvs(List<String> csvList, String directoryPath, String marketId, boolean verbose, int upperBound) throws IOException {
         List<StockRecord> stockRecords = new ArrayList<>();
 
@@ -187,6 +188,7 @@ public class Main {
 
             double averageVolume = volumeAggregate / counter;
 
+
             if(verbose) {
                 System.out.println("Ticker: " + ticker + "\n" +
                         "Date range: " + lowestDate + " - " + highestDate + "\n" +
@@ -233,66 +235,18 @@ public class Main {
         if(isDebug) {
             System.out.println("** DEBUG MODE - LOADING FIRST " + DEBUG_ARRAY_SIZE + " OF SP500 RECORDS ONLY **");
             stockRecords = loadSubset();
-
-            System.out.println("RANDOMIZING");
-            Collections.shuffle(stockRecords);
-
-            //No fear, we can use this later after we've already sorted:
-            // Collectons.shuffle(Arrays.asList(solutionArray));
-            // https://stackoverflow.com/questions/1519736/random-shuffling-of-an-array
-            StockRecord[] array = stockRecords.toArray(new StockRecord[0]);
-
-            //Make sure we're not already in order.
-            if(!Sorting.validateRecords(array)) {
-                System.out.println("Records not in order.  Randomization succeeded.");
-            } else {
-                System.out.println("Records already in order. Randomization failed.");
-            }
-
-
-            System.out.println("\n** INSERTION SORT **");
-            // Randomized array for insertion sort
-            Sorting.InsertionSort(array);
-            System.out.println("Insertion sort complete.");
-
-            if(Sorting.validateRecords(array)) {
-                System.out.println("Sort validation successful.");
-            } else {
-                System.out.println("Sort validation failed.");
-            }
-
-            // Already sorted array for insertion sort
-            System.out.println("\nRunning insertion sort on already sorted list.");
-            Sorting.InsertionSort(array);
-            System.out.println("Insertion sort complete.");
-
-            if(Sorting.validateRecords(array)) {
-                System.out.println("Sort validation successful.");
-            } else {
-                System.out.println("Sort validation failed.");
-            }
-
-            // Reversed list
-            Collections.reverse(Arrays.asList(array));
-            if(Sorting.validateRecordsReversed(array)) {
-                System.out.println("Array is reversed.");
-            } else {
-                System.out.println("Array is not reversed. Failure.");
-            }
-
-            System.out.println("\nRunning insertion sort on reversed list.");
-            Sorting.InsertionSort(array);
-            System.out.println("Insertion sort complete.");
-
-            if(Sorting.validateRecords(array)) {
-                System.out.println("Sort validation successful.");
-            } else {
-                System.out.println("Sort validation failed.");
-            }
-
         } else {
             stockRecords = loadData();
         }
 
+        System.out.println("RANDOMIZING");
+        Collections.shuffle(stockRecords);
+
+        //No fear, we can use this later after we've already sorted:
+        // Collectons.shuffle(Arrays.asList(solutionArray));
+        // https://stackoverflow.com/questions/1519736/random-shuffling-of-an-array
+        StockRecord[] array = stockRecords.toArray(new StockRecord[0]);
+
+        Sorting.InsertionSortAllCases(array);
     }
 }

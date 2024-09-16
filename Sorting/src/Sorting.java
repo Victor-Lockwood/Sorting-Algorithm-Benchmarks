@@ -1,8 +1,14 @@
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 //Need insertion sort, quick sort, and some other sort
 public class Sorting {
 
+    /**
+     * The one and only insertion sort!
+     * @param records
+     */
     public static void InsertionSort(StockRecord[] records) {
         //That way we don't call this every time in the loop
         int size = records.length;
@@ -19,6 +25,52 @@ public class Sorting {
                     records[j + 1] = temp;
                 }
             }
+        }
+    }
+
+    /**
+     * Run InsertionSort on randomized, sorted and reversed lists.
+     * @param records StockRecord objects to be sorted.
+     */
+    //TODO: Add time metrics
+    //TODO: Output results to file, format is DD/MM/YYYY (Ticker, MarketID), ...
+    public static void InsertionSortAllCases(StockRecord[] records) {
+        System.out.println("\n** INSERTION SORT **");
+
+        // Randomized array for insertion sort
+        Collections.shuffle(Arrays.asList(records));
+
+        Sorting.InsertionSort(records);
+        System.out.println("Insertion sort complete.");
+
+        if(Sorting.validateRecords(records)) {
+            System.out.println("Sort validation successful.");
+        } else {
+            System.out.println("Sort validation failed.");
+        }
+
+        // Already sorted array for insertion sort
+        System.out.println("\nRunning insertion sort on already sorted list.");
+        Sorting.InsertionSort(records);
+        System.out.println("Insertion sort complete.");
+
+        if(Sorting.validateRecords(records)) {
+            System.out.println("Sort validation successful.");
+        } else {
+            System.out.println("Sort validation failed.");
+        }
+
+        // Reversed list
+        Collections.reverse(Arrays.asList(records));
+
+        System.out.println("\nRunning insertion sort on reversed list.");
+        Sorting.InsertionSort(records);
+        System.out.println("Insertion sort complete.");
+
+        if(Sorting.validateRecords(records)) {
+            System.out.println("Sort validation successful.");
+        } else {
+            System.out.println("Sort validation failed.");
         }
     }
 
