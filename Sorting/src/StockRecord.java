@@ -60,8 +60,7 @@ public class StockRecord {
     /**
      * Includes ticker, marketId and the date.  Used to check for duplicate records.
      */
-    private String hashKey = "";
-    public String getHashKey() { return this.hashKey; }
+    public String getHashKey() { return this.ticker + this.marketId + this.date; }
 
     public StockRecord(String ticker, String dateString, double low, double open, double volume, double high, double close, double adjClose, String marketId) {
         this.ticker = ticker;
@@ -73,8 +72,6 @@ public class StockRecord {
         this.close = close;
         this.adjustedClose = adjClose;
         this.marketId = marketId;
-
-        this.hashKey = this.ticker + this.marketId + this.date;
     }
 
     /**

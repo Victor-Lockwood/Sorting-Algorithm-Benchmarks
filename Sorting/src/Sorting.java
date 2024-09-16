@@ -40,6 +40,7 @@ public class Sorting {
         // Randomized array for insertion sort
         Collections.shuffle(Arrays.asList(records));
 
+        System.out.println("Running on randomized data.");
         Sorting.InsertionSort(records);
         System.out.println("Insertion sort complete.");
 

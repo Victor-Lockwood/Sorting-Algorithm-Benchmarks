@@ -26,11 +26,6 @@ public class Main {
     static final String SP500_PATH = "stock_market_data//" + SP500_ID + "//csv//";
 
     /**
-     * Holds the hashKey values of each StockRecord object.  Used to check for duplicates.
-     */
-    static HashSet<String> stockRecordHashSet = new HashSet<>();
-
-    /**
      * Upperbound of our test array for debug purposes.
      */
     static final int DEBUG_ARRAY_SIZE = 5000;
@@ -50,20 +45,21 @@ public class Main {
     /**
      * Loads data from CSVs into StockRecord objects.
      */
-    public static List<StockRecord> loadData() throws IOException {
-        List<StockRecord> stockRecords = new ArrayList<>();
+    public static HashMap<String, StockRecord> loadData() throws IOException {
+        //List<StockRecord> stockRecords = new ArrayList<>();
+        HashMap<String, StockRecord> stockRecords = new HashMap<>();
 
         System.out.println("*** LOADING FORBES DATA ***");
-        stockRecords.addAll(loadCsvs(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, isVerbose, -1));
+        loadCsvs(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, isVerbose, -1, stockRecords);
 
         System.out.println("*** LOADING NASDAQ DATA ***");
-        stockRecords.addAll(loadCsvs(getCsvNames(NASDAQ_PATH), NASDAQ_PATH, NASDAQ_ID, isVerbose, -1));
+        loadCsvs(getCsvNames(NASDAQ_PATH), NASDAQ_PATH, NASDAQ_ID, isVerbose, -1, stockRecords);
 
         System.out.println("*** LOADING NYSE DATA ***");
-        stockRecords.addAll(loadCsvs(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, isVerbose, -1));
+        loadCsvs(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, isVerbose, -1, stockRecords);
 
         System.out.println("*** LOADING SP500 DATA ***");
-        stockRecords.addAll(loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, -1));
+        loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, -1, stockRecords);
 
         System.out.println("Data load completed.  Loaded " + stockRecords.size() + " records.");
 
@@ -75,8 +71,11 @@ public class Main {
      * @return An ArrayList of the loaded stocks.
      * @throws IOException Sometimes the data might be goofy.
      */
-    public static List<StockRecord> loadSubset() throws IOException {
-        return loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, DEBUG_ARRAY_SIZE);
+    public static HashMap<String, StockRecord> loadSubset() throws IOException {
+        HashMap<String, StockRecord> stockRecords = new HashMap<>();
+        loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, DEBUG_ARRAY_SIZE, stockRecords);
+
+        return stockRecords;
     }
 
     /**
@@ -87,8 +86,8 @@ public class Main {
      * @return A list of the loaded StockRecord objects for the given market loaded from the CSV.
      */
     // TODO: Calculate averages after full data load and save to a file.
-    public static List<StockRecord> loadCsvs(List<String> csvList, String directoryPath, String marketId, boolean verbose, int upperBound) throws IOException {
-        List<StockRecord> stockRecords = new ArrayList<>();
+    public static void loadCsvs(List<String> csvList, String directoryPath, String marketId, boolean verbose, int upperBound, HashMap<String, StockRecord> stockRecords) throws IOException {
+        //List<StockRecord> stockRecords = new ArrayList<>();
 
         int recordCounter = 0;
 
@@ -155,12 +154,12 @@ public class Main {
                 }
                 
                 //Check for duplicate and add to list if none
-                if(!stockRecordHashSet.contains(stockRecord.getHashKey())) {
-                    stockRecords.add(stockRecord);
-                    stockRecordHashSet.add(stockRecord.getHashKey());
+                if(!stockRecords.containsKey(stockRecord.getHashKey())) {
+                    stockRecords.put(stockRecord.getHashKey(), stockRecord);
+                    //stockRecordHashSet.add(stockRecord.getHashKey());
                     counter++;
                     recordCounter++;
-                    if(upperBound != -1 && recordCounter >= upperBound) return stockRecords;
+                    if(upperBound != -1 && recordCounter >= upperBound) return; //stockRecords;
                 } else {
                     System.out.println("Duplicate record " + stockRecord.getHashKey() + " found.  Skipping.");
                     continue;
@@ -199,7 +198,6 @@ public class Main {
 
         }
 
-        return stockRecords;
     }
 
 
@@ -231,7 +229,8 @@ public class Main {
             }
         }
 
-        List<StockRecord> stockRecords;
+        HashMap<String, StockRecord> stockRecords;
+
         if(isDebug) {
             System.out.println("** DEBUG MODE - LOADING FIRST " + DEBUG_ARRAY_SIZE + " OF SP500 RECORDS ONLY **");
             stockRecords = loadSubset();
@@ -239,14 +238,10 @@ public class Main {
             stockRecords = loadData();
         }
 
-        System.out.println("RANDOMIZING");
-        Collections.shuffle(stockRecords);
+        StockRecord[] recordsArray = stockRecords.values().toArray(new StockRecord[0]);
 
-        //No fear, we can use this later after we've already sorted:
-        // Collectons.shuffle(Arrays.asList(solutionArray));
-        // https://stackoverflow.com/questions/1519736/random-shuffling-of-an-array
-        StockRecord[] array = stockRecords.toArray(new StockRecord[0]);
+        Sorting.InsertionSortAllCases(recordsArray);
 
-        Sorting.InsertionSortAllCases(array);
+        System.out.println("Finished all runs.");
     }
 }
