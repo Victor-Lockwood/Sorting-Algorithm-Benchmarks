@@ -11,7 +11,7 @@ public class Sorting {
      * @param startPosition The start of the portion of the array being sorted.
      * @param endPosition The last position of the portion of the array being sorted.
      */
-    public static void quickSort(StockRecord[] records, int startPosition, int endPosition, Random random) {
+    public static void quickSort(DateRecord[] records, int startPosition, int endPosition, Random random) {
         if(startPosition < endPosition) {
             // Partition the array
             int boundaryPosition = partition(records, startPosition, endPosition, random);
@@ -31,12 +31,12 @@ public class Sorting {
      * @param startPosition The portion of the array to start at
      * @param endPosition The portion of the array to end at,
      */
-    public static int partition(StockRecord[] records, int startPosition, int endPosition, Random random) {
+    public static int partition(DateRecord[] records, int startPosition, int endPosition, Random random) {
         // Pick a random pivot and stick it in the endPosition
         pickRandomPivot(records, startPosition, endPosition, random);
 
         // Grab the new pivot
-        StockRecord pivot = records[endPosition];
+        DateRecord pivot = records[endPosition];
 
         // This will move up every time we make a swap around the pivot.
         // This marks the boundary between everything less than the pivot and the pivot
@@ -46,7 +46,7 @@ public class Sorting {
         // If our current record has a lower or the same date, swap the current element with the
         // one against the lower boundary and then shift the lower boundary up.
         for(int loopPosition = startPosition; loopPosition < endPosition; loopPosition++) {
-            if(records[loopPosition].getDate() <= pivot.getDate()) {
+            if(records[loopPosition].getNumericalDate() <= pivot.getNumericalDate()) {
                 swap(records, loopPosition, lowerBoundMarker);
                 ++lowerBoundMarker;
             }
@@ -60,7 +60,7 @@ public class Sorting {
 
     //Pick a number between startPosition and endPosition.
     //https://stackoverflow.com/questions/5887709/getting-random-numbers-in-java
-    private static void pickRandomPivot(StockRecord[] records, int startPosition, int endPosition, Random random) {
+    private static void pickRandomPivot(DateRecord[] records, int startPosition, int endPosition, Random random) {
         //int newPivotPosition = (int)(Math.random() * (startPosition + endPosition));
         int newPivotPosition = random.nextInt((endPosition - startPosition) + 1) + startPosition;
 
@@ -74,8 +74,8 @@ public class Sorting {
      * @param pos1 Position of first element to swap.
      * @param pos2 Position of second element to swap.
      */
-    private static void swap(StockRecord[] records, int pos1, int pos2) {
-        StockRecord temp = records[pos1];
+    private static void swap(DateRecord[] records, int pos1, int pos2) {
+        DateRecord temp = records[pos1];
         records[pos1] = records[pos2];
         records[pos2] = temp;
     }
@@ -84,7 +84,7 @@ public class Sorting {
      * The one and only insertion sort!
      * @param records StockRecords to sort.
      */
-    public static void insertionSort(StockRecord[] records) {
+    public static void insertionSort(DateRecord[] records) {
         //That way we don't call this every time in the loop
         int size = records.length;
 
@@ -93,11 +93,9 @@ public class Sorting {
             //... now count down
             for(int j = i - 1; j >= 0; j--) {
                 //Compare date of the record in slot j with the record in slot j + 1
-                if(records[j].getDate() > records[j + 1].getDate()) {
+                if(records[j].getNumericalDate() > records[j + 1].getNumericalDate()) {
                     //If slot j's record is greater, swap with slot j + 1's record
-                    StockRecord temp = records[j];
-                    records[j] = records[j + 1];
-                    records[j + 1] = temp;
+                    swap(records, j, j + 1);
                 }
             }
         }
@@ -108,7 +106,7 @@ public class Sorting {
      * @param records StockRecord objects to be sorted.
      */
     //TODO: Output results to file, format is DD/MM/YYYY (Ticker, MarketID), ...
-    public static void InsertionSortAllCases(StockRecord[] records) {
+    public static void InsertionSortAllCases(DateRecord[] records) {
         System.out.println("\n** INSERTION SORT **");
 
         // Randomized array for insertion sort
@@ -171,11 +169,11 @@ public class Sorting {
      * Make sure everything's actually sorted.
      * @param records Records to validate.
      */
-    public static boolean validateRecords(StockRecord[] records) {
+    public static boolean validateRecords(DateRecord[] records) {
         int size = records.length;
 
         for(int i = 0; i < size - 1; i++) {
-            if(records[i].getDate() > records[i + 1].getDate())
+            if(records[i].getNumericalDate() > records[i + 1].getNumericalDate())
                 return false;
         }
 
@@ -186,11 +184,11 @@ public class Sorting {
      * Make sure everything's in reverse order
      * @param records Records to validate.
      */
-    public static boolean validateRecordsReversed(StockRecord[] records) {
+    public static boolean validateRecordsReversed(DateRecord[] records) {
         int size = records.length;
 
         for(int i = 0; i < size - 1; i++) {
-            if(records[i].getDate() < records[i + 1].getDate())
+            if(records[i].getNumericalDate() < records[i + 1].getNumericalDate())
                 return false;
         }
 

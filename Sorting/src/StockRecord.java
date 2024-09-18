@@ -11,45 +11,101 @@ public class StockRecord {
     /**
      * Date of the stock record collected.  Expects a clean version after CSV load.
      */
-    private int date;
-    public int getDate() { return this.date; }
+    private String  firstSeenDate;
+    public String getFirstSeenDate() { return this.firstSeenDate; }
+
+    private String lastSeenDate;
+    public String getLastSeenDate() { return this.lastSeenDate; }
+
+    /**
+     * Take a date candidate and see if we have to update the first and last seen dates, then increment totalDaysSeen.
+     * @param dateCandidate New date to check.
+     */
+    private void updateFirstAndLastSeenDates(String dateCandidate) {
+        int firstSeenDateInt = StockLine.intDateFromDateString(this.firstSeenDate);
+        int lastSeenDateInt = StockLine.intDateFromDateString(this.lastSeenDate);
+        int dateCandidateInt = StockLine.intDateFromDateString(dateCandidate);
+
+        if(firstSeenDateInt == -1 || dateCandidateInt < firstSeenDateInt) {
+            this.firstSeenDate = dateCandidate;
+        }
+
+        //This isn't an else in case the dates happen to be the same or in the case of an empty string on the first pass.
+        if(lastSeenDateInt == -1 || dateCandidateInt > lastSeenDateInt) {
+            this.lastSeenDate = dateCandidate;
+        }
+
+        incrementTotalDaysSeen();
+    }
 
     /**
      * Stock record's low for the day.
      */
-    private double low;
-    public double getLow() { return this.low; }
+    private double minLow = -1;
+
+    public double getMinLow() { return this.minLow; }
 
     /**
-     * Stock record's opening value.
+     * See if a suggested new low is less than the current min low and set it if so.
+     * @param minLowCandidate The new suggested minimum low.
      */
-    private double open;
-    public double getOpen() { return this.open; }
-
-    /**
-     * Number of shares traded for the day.
-     */
-    private double volume;
-
-    public double getVolume() { return volume; }
+    private void compareAndUpdateMinLow(double minLowCandidate) {
+        if(this.minLow == -1 || minLowCandidate < this.minLow) {
+            this.minLow = minLowCandidate;
+        }
+    }
 
     /**
      * Stock record's high value during the day.
      */
-    private double high;
-    public double getHigh() { return this.high; }
+    private double maxHigh;
+    public double getMaxHigh() { return this.maxHigh; }
 
     /**
-     * Stock record's closing value.
+     * See if a suggested max high is greater than the current and set it if so.
+     * @param maxHighCandidate The new suggested max high.
      */
-    private double close;
-    public double getClose() { return this.close; }
+    private void compareAndUpdateMaxHigh(double maxHighCandidate) {
+        if(this.maxHigh == -1 || maxHighCandidate > this.maxHigh) {
+            this.maxHigh = maxHighCandidate;
+        }
+    }
 
     /**
-     * Stock record's adjusted closing value for the day.
+     * Total times this stock was seen.
      */
-    private double adjustedClose;
-    public double getAdjustedClose() { return this.adjustedClose; }
+    private int totalDaysSeen;
+    public int getTotalDaysSeen() { return this.totalDaysSeen; }
+
+
+    private void incrementTotalDaysSeen() {
+        this.totalDaysSeen++;
+    }
+
+    /**
+     * Aggregation of volume across the stock's lifetime.
+     */
+    private double volumeAggregate = 0;
+
+    /**
+     * Add to the volumeAggregate.
+     * @param volume Amount to add.
+     */
+    private void addToVolumeAggregate(double volume) {
+        this.volumeAggregate += volume;
+    }
+
+    /**
+     * Average number of shares traded for the day.
+     */
+    private double averageVolume;
+
+    public double getAverageVolume() { return this.averageVolume; }
+
+    private void updateAverageVolume(double newVolume) {
+        addToVolumeAggregate(newVolume);
+        this.averageVolume = (double) (this.volumeAggregate / this.totalDaysSeen);
+    }
 
     /**
      * The name of the market the stock was traded under.
@@ -60,44 +116,23 @@ public class StockRecord {
     /**
      * Includes ticker, marketId and the date.  Used to check for duplicate records.
      */
-    public String getHashKey() { return this.ticker + this.marketId + this.date; }
+    public String getHashKey() { return this.ticker + this.marketId; }
 
-    public StockRecord(String ticker, String dateString, double low, double open, double volume, double high, double close, double adjClose, String marketId) {
+    public StockRecord(){}
+
+    public StockRecord(String ticker, String marketId) {
         this.ticker = ticker;
-        this.date = intDateFromDateString(dateString);
-        this.low = low;
-        this.open = open;
-        this.volume = volume;
-        this.high = high;
-        this.close = close;
-        this.adjustedClose = adjClose;
         this.marketId = marketId;
     }
 
     /**
-     * Reformat the date to an integer for easier comparison.
-     * @param dateString Date string to be reformatted.  Expects DD-MM-YYYY
-     * @return Integer representation of the date.
+     * Update aggregates based off a given StockLine.
+     * @param stockLine StockLine to use to update.
      */
-    public static int intDateFromDateString(String dateString) {
-
-        String[] dateParts = dateString.split("-");
-
-        if(dateParts.length < 3) {
-            dateParts = dateString.split("/");
-            System.out.println("Date format is DD/MM/YYYY");
-        }
-        int date = -1;
-        String reformattedDate = "";
-        if(dateParts[2].length() == 4) {
-            //DD-MM-YYYY
-            reformattedDate = dateParts[2] + dateParts[1] + dateParts[0];
-            date = Integer.parseInt(reformattedDate);
-        } else {
-            //Sanity check.  Seems to be fine but you never know.
-            System.out.println("New date format to cover: " + dateString);
-        }
-
-        return date;
+    public void updateAggregates(StockLine stockLine) {
+        this.updateFirstAndLastSeenDates(stockLine.getStringDate());
+        this.updateAverageVolume(stockLine.volume);
+        this.compareAndUpdateMinLow(stockLine.low);
+        this.compareAndUpdateMaxHigh(stockLine.high);
     }
 }

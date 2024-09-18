@@ -42,40 +42,36 @@ public class Main {
      */
     static boolean isVerbose = false;
 
+    static HashMap<String, StockRecord> stockRecordHashMap = new HashMap<>();
+    static HashMap<Integer, DateRecord> dateRecordHashMap = new HashMap<>();
+
     /**
-     * Loads data from CSVs into StockRecord objects.
+     * Loads data from CSVs into StockRecord and DateRecord objects.
      */
-    public static HashMap<String, StockRecord> loadData() throws IOException {
+    public static void loadData() throws IOException {
         //List<StockRecord> stockRecords = new ArrayList<>();
-        HashMap<String, StockRecord> stockRecords = new HashMap<>();
 
         System.out.println("*** LOADING FORBES DATA ***");
-        loadCsvs(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, isVerbose, -1, stockRecords);
+        loadCsvs(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, isVerbose, -1);
 
         System.out.println("*** LOADING NASDAQ DATA ***");
-        loadCsvs(getCsvNames(NASDAQ_PATH), NASDAQ_PATH, NASDAQ_ID, isVerbose, -1, stockRecords);
+        loadCsvs(getCsvNames(NASDAQ_PATH), NASDAQ_PATH, NASDAQ_ID, isVerbose, -1);
 
         System.out.println("*** LOADING NYSE DATA ***");
-        loadCsvs(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, isVerbose, -1, stockRecords);
+        loadCsvs(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, isVerbose, -1);
 
         System.out.println("*** LOADING SP500 DATA ***");
-        loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, -1, stockRecords);
+        loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, -1);
 
-        System.out.println("Data load completed.  Loaded " + stockRecords.size() + " records.");
-
-        return stockRecords;
+        System.out.println("Data load completed.  Loaded " + dateRecordHashMap.size() + " records.");
     }
 
     /**
      * We don't need everything for testing.
-     * @return An ArrayList of the loaded stocks.
      * @throws IOException Sometimes the data might be goofy.
      */
-    public static HashMap<String, StockRecord> loadSubset() throws IOException {
-        HashMap<String, StockRecord> stockRecords = new HashMap<>();
-        loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, DEBUG_ARRAY_SIZE, stockRecords);
-
-        return stockRecords;
+    public static void loadSubset() throws IOException {
+        loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, DEBUG_ARRAY_SIZE);
     }
 
     /**
@@ -86,118 +82,104 @@ public class Main {
      * @return A list of the loaded StockRecord objects for the given market loaded from the CSV.
      */
     // TODO: Calculate averages after full data load and save to a file.
-    public static void loadCsvs(List<String> csvList, String directoryPath, String marketId, boolean verbose, int upperBound, HashMap<String, StockRecord> stockRecords) throws IOException {
-        //List<StockRecord> stockRecords = new ArrayList<>();
+    public static void loadCsvs(List<String> csvList, String directoryPath, String marketId, boolean verbose, int upperBound) throws IOException {
 
-        int recordCounter = 0;
+
 
         for(String csv: csvList) {
 
             //Strip out the .csv extension to get the ticker name.
             String ticker = csv.substring(0, csv.indexOf("."));
-            List<List<String>> records;
+
+            //Make a new StockRecord object if one doesn't exist, otherwise get it from the hashmap.
+            StockRecord stockRecord = new StockRecord(ticker, marketId);
+            if(stockRecordHashMap.containsKey(stockRecord.getHashKey())) {
+                stockRecord = stockRecordHashMap.get(stockRecord.getHashKey());
+            } else {
+                stockRecordHashMap.put(stockRecord.getHashKey(), stockRecord);
+            }
 
             //Grab all the lines from the CSV file
             //Snagged from here: https://www.baeldung.com/java-csv-file-array
             try(BufferedReader reader = Files.newBufferedReader(Paths.get(directoryPath +csv))) {
-                records = reader.lines()
-                        .map(line -> Arrays.asList(line.split(",")))
-                        .collect(Collectors.toList());
-            }
 
-            String highestDate = "";
-            String lowestDate = "";
-            double highestVal = -1;
-            double lowestVal = -1;
-            double volumeAggregate = 0;
-            int counter = 0;
+                String line = "";
+                int lineCount = -1;
+                while((line = reader.readLine()) != null) {
+                    lineCount++;
+                    if(lineCount == 0) continue;
 
-            //Get rid of header line
-            records.remove(0);
-
-            //Turn the strings into objects
-            for(List<String> record: records) {
-                //Missing columns, move on.
-                if(record.size() < 7) continue;
-                StockRecord stockRecord;
-
-                try {
-                    stockRecord = new StockRecord(
-                            ticker,
-                            record.get(0),
-                            Double.parseDouble(record.get(1)),
-                            Double.parseDouble(record.get(2)),
-                            Double.parseDouble(record.get(3)),
-                            Double.parseDouble(record.get(4)),
-                            Double.parseDouble(record.get(5)),
-                            Double.parseDouble(record.get(6)),
-                            marketId
-                    );
-
-                    if(stockRecord.getDate() == -1) {
-                        throw new MalformedDateException("Date was malformed.");
-                    }
-                } catch (Exception e) {
-
-                    //Someone put something stupid in the sheet, and we don't care about it.
-
-                    if(verbose) {
-
-                        System.out.println("Failed on " + ticker + " record in " + directoryPath);
-                        System.out.println(e.getMessage());
-                        System.out.println(record);
-                        System.out.println(csv);
-                        System.out.println("Throwing record out.");
+                    List<String> contents = Arrays.asList(line.split(","));
+                    //Malformed line
+                    if(contents.size() != 7) {
+                        if(isVerbose) {
+                            System.out.println("Malformed line.  Throwing out record: " + line);
+                            System.out.println("Ticker: " + ticker + "\nMarket ID: " + marketId);
+                        }
+                        continue;
                     }
 
-                    continue;
+
+                    StockLine stockLine;
+
+                    try {
+                        stockLine = new StockLine(
+                                contents.get(0),
+                                Double.parseDouble(contents.get(1)),
+                                Double.parseDouble(contents.get(2)),
+                                Double.parseDouble(contents.get(3)),
+                                Double.parseDouble(contents.get(4)),
+                                Double.parseDouble(contents.get(5)),
+                                Double.parseDouble(contents.get(6))
+                        );
+
+                        if(stockLine.getNumericalDate() == -1) {
+                            throw new MalformedDateException("Date was malformed.");
+                        }
+                    } catch (Exception e) {
+
+                        //Someone put something stupid in the sheet, and we don't care about it.
+
+                        if(isVerbose) {
+                            System.out.println("Failed on " + ticker + " record in " + directoryPath);
+                            System.out.println(e.getMessage());
+                            System.out.println(line);
+                            System.out.println(csv);
+                            System.out.println("Throwing record out.");
+                        }
+
+                        continue;
+                    }
+
+                    //Update the aggregate stock record
+                    stockRecord.updateAggregates(stockLine);
+
+                    DateRecord dateRecord = new DateRecord(stockLine.getStringDate());
+
+                    //See if a date record already exists for this date, and if not add it to the hashmap.
+                    if(dateRecordHashMap.containsKey(dateRecord.getNumericalDate())) {
+                        dateRecord = dateRecordHashMap.get(dateRecord.getNumericalDate());
+                    } else {
+                        dateRecordHashMap.put(dateRecord.getNumericalDate(), dateRecord);
+                    }
+
+                    dateRecord.stockRecords.add(stockRecord);
                 }
-                
-                //Check for duplicate and add to list if none
-                if(!stockRecords.containsKey(stockRecord.getHashKey())) {
-                    stockRecords.put(stockRecord.getHashKey(), stockRecord);
-                    //stockRecordHashSet.add(stockRecord.getHashKey());
-                    counter++;
-                    recordCounter++;
-                    if(upperBound != -1 && recordCounter >= upperBound) return; //stockRecords;
-                } else {
-                    System.out.println("Duplicate record " + stockRecord.getHashKey() + " found.  Skipping.");
-                    continue;
+
+                reader.close();
+
+                if(verbose) {
+                    System.out.println("Ticker: " + ticker + "\n" +
+                            "Date range: " + stockRecord.getFirstSeenDate() + " - " + stockRecord.getLastSeenDate() + "\n" +
+                            "Times seen: " + stockRecord.getTotalDaysSeen() + "\n" +
+                            "Lowest value: " + stockRecord.getMinLow() + "\n" +
+                            "Highest value: " + stockRecord.getMaxHigh() + "\n" +
+                            "Average volume: " + stockRecord.getAverageVolume() + "\n");
                 }
 
-                //TODO: See if we need to process this after the fact
-
-                //Update lowest and highest dates if applicable
-                if(lowestDate.isEmpty() || stockRecord.getDate() < StockRecord.intDateFromDateString(lowestDate)) {
-                    lowestDate = record.get(0);
-                } else if(highestDate.isEmpty() || stockRecord.getDate() > StockRecord.intDateFromDateString(highestDate)) {
-                    highestDate = record.get(0);
-                }
-
-                //Update lowest and highest vals if applicable
-                if(stockRecord.getLow() < lowestVal || lowestVal == -1) {
-                    lowestVal = stockRecord.getLow();
-                }
-                if(stockRecord.getHigh() > highestVal || highestVal == -1) {
-                    highestVal = stockRecord.getHigh();
-                }
-
-                volumeAggregate += stockRecord.getVolume();
-            }
-
-            double averageVolume = volumeAggregate / counter;
-
-
-            if(verbose) {
-                System.out.println("Ticker: " + ticker + "\n" +
-                        "Date range: " + lowestDate + " - " + highestDate + "\n" +
-                        "Lowest value: " + lowestVal + "\n" +
-                        "Highest value: " + highestVal + "\n" +
-                        "Average volume: " + averageVolume + "\n");
             }
 
         }
-
     }
 
 
@@ -229,16 +211,15 @@ public class Main {
             }
         }
 
-        HashMap<String, StockRecord> stockRecords;
 
         if(isDebug) {
             System.out.println("** DEBUG MODE - LOADING FIRST " + DEBUG_ARRAY_SIZE + " OF SP500 RECORDS ONLY **");
-            stockRecords = loadSubset();
+            loadSubset();
         } else {
-            stockRecords = loadData();
+            loadData();
         }
 
-        StockRecord[] recordsArray = stockRecords.values().toArray(new StockRecord[0]);
+        DateRecord[] recordsArray = dateRecordHashMap.values().toArray(new DateRecord[0]);
 
 //        Sorting.InsertionSortAllCases(recordsArray);
         Collections.shuffle(Arrays.asList(recordsArray));
