@@ -64,6 +64,8 @@ public class Main {
         loadCsvs(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, isVerbose, -1);
 
         System.out.println("Data load completed.  Loaded " + dateRecordHashMap.size() + " records.");
+
+        OutputHandler.dumpImportedOutput(stockRecordHashMap.values().toArray(new StockRecord[0]));
     }
 
     /**
@@ -83,8 +85,6 @@ public class Main {
      */
     // TODO: Calculate averages after full data load and save to a file.
     public static void loadCsvs(List<String> csvList, String directoryPath, String marketId, boolean verbose, int upperBound) throws IOException {
-
-
 
         for(String csv: csvList) {
 
@@ -220,23 +220,24 @@ public class Main {
         }
 
         DateRecord[] recordsArray = dateRecordHashMap.values().toArray(new DateRecord[0]);
+        DateRecord[] recordsArray10000 = Arrays.copyOfRange(recordsArray, 0, 10000);
+        DateRecord[] recordsArray1000 = Arrays.copyOfRange(recordsArray, 0, 1000);
+        DateRecord[] recordsArray100 = Arrays.copyOfRange(recordsArray, 0, 100);
 
-//        Sorting.InsertionSortAllCases(recordsArray);
-        Collections.shuffle(Arrays.asList(recordsArray));
-        Random random = new Random();
-//        Sorting.quickSort(recordsArray, 0, recordsArray.length - 1, random);
+        Sorting.QuickSortAllCases(recordsArray, "full");
+        Sorting.QuickSortAllCases(recordsArray10000, "10k");
+        Sorting.QuickSortAllCases(recordsArray1000, "1k");
+        Sorting.QuickSortAllCases(recordsArray100, "100");
 
-        //DateRecord[] dateRecordTest = {new DateRecord("09-20-2022"), new DateRecord("09-20-2009"), new DateRecord("09-20-2012"), new DateRecord("09-20-1976")};
-        DateRecord[] combinedArray = new DateRecord[recordsArray.length];
+        Sorting.MergeSortAllCases(recordsArray, "full");
+        Sorting.MergeSortAllCases(recordsArray10000, "10k");
+        Sorting.MergeSortAllCases(recordsArray1000, "1k");
+        Sorting.MergeSortAllCases(recordsArray100, "100");
 
-        Sorting.mergeSort(recordsArray, combinedArray, 0, recordsArray.length - 1);
-
-        if(Sorting.validateRecords(recordsArray)) {
-            System.out.println("Sorted successfully.");
-        } else {
-            System.out.println("Something goofed.");
-        }
-
+        Sorting.InsertionSortAllCases(recordsArray, "full");
+        Sorting.InsertionSortAllCases(recordsArray10000, "10k");
+        Sorting.InsertionSortAllCases(recordsArray1000, "1k");
+        Sorting.InsertionSortAllCases(recordsArray100, "100");
 
         System.out.println("Finished all runs.");
     }

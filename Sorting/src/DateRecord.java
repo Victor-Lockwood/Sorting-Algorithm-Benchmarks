@@ -26,17 +26,18 @@ public class DateRecord {
     }
 
     /**
-     * Reformat the date to an integer for easier comparison.
+     * Reformat the date to an integer for easier comparison.  This one is specific
+     * to DateRecord and updates required fields for later output so the method is private.
      * @param dateString Date string to be reformatted.  Expects DD-MM-YYYY
      * @return Integer representation of the date.
      */
-    public int intDateFromDateString(String dateString) {
+    private int intDateFromDateString(String dateString) {
 
         String[] dateParts = dateString.split("-");
 
         if(dateParts.length < 3) {
             dateParts = dateString.split("/");
-            this.stringDate = dateParts[0] + "-" + dateParts[1] + "-" + dateParts[2];
+            this.stringDate = dateParts[0] + "/" + dateParts[1] + "/" + dateParts[2];
             System.out.println("Date format is DD/MM/YYYY.  Record changed to reflect.");
         }
         int date = -1;
@@ -46,7 +47,7 @@ public class DateRecord {
             reformattedDate = dateParts[2] + dateParts[1] + dateParts[0];
 
             //Reformat here in case we had a different than expected date format
-            this.stringDate = dateParts[0] + "-" + dateParts[1] + "-" + dateParts[2];
+            this.stringDate = dateParts[0] + "/" + dateParts[1] + "/" + dateParts[2];
             date = Integer.parseInt(reformattedDate);
         } else {
             //Sanity check.  Seems to be fine but you never know.
