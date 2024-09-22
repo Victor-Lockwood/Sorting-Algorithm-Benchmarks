@@ -224,7 +224,12 @@ public class Main {
 //        Sorting.InsertionSortAllCases(recordsArray);
         Collections.shuffle(Arrays.asList(recordsArray));
         Random random = new Random();
-        Sorting.quickSort(recordsArray, 0, recordsArray.length - 1, random);
+//        Sorting.quickSort(recordsArray, 0, recordsArray.length - 1, random);
+
+        //DateRecord[] dateRecordTest = {new DateRecord("09-20-2022"), new DateRecord("09-20-2009"), new DateRecord("09-20-2012"), new DateRecord("09-20-1976")};
+        DateRecord[] combinedArray = new DateRecord[recordsArray.length];
+
+        Sorting.mergeSort(recordsArray, combinedArray, 0, recordsArray.length - 1);
 
         if(Sorting.validateRecords(recordsArray)) {
             System.out.println("Sorted successfully.");

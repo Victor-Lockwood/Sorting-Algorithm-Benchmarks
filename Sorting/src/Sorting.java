@@ -6,7 +6,93 @@ import java.util.Random;
 public class Sorting {
 
     /**
-     * The one and only quick sort!  Most of the work happens over in partition(StockRecord[], int, int).
+     * The one, the only, merge sort!  Splits an array down into smaller and smaller subarrays until it's down to
+     * individual elements.  Merge those two elements in sorted order, then pop back up and merges the sorted arrays
+     * until everything is fully sorted.
+     * @param records Array to be processed.
+     * @param workingArray The array used for intermediate sorting operations.
+     * @param low The beginning of the array/subarray to be processed.
+     * @param high The last position of the subarray to be processed.
+     */
+    // Followed code here: https://www.tutorialspoint.com/data_structures_algorithms/merge_sort_algorithm.htm
+    // I followed only the pseudocode originally and made copies of subarrays, but the sample code
+    // seems to be more space efficient.  Hopefully mine is a little more readable than the example there.
+    public static void mergeSort(DateRecord[] records, DateRecord[] workingArray, int low, int high) {
+
+        //Hit a single element, return
+        if(low >= high) return;
+
+        // Grab the new middle
+        int middle = (low + high) / 2;
+
+        //Call mergeSort again for two halves of the given range of the array
+        mergeSort(records, workingArray, low, middle);
+        mergeSort(records, workingArray, middle + 1, high);
+
+        //Now do the actual merging
+        merge(records, workingArray, low, middle, high);
+    }
+
+    /**
+     * The actual merging happens here.  Take our two subarrays (marked by positions "low", "middle" and "high"
+     * and put them in sorted order in the result array.  Then, copy the elements of the results array
+     * from low to high into the original array.
+     * @param records The original array for sorting.
+     * @param resultRecords Array used for intermediate sorting.
+     * @param low The low array index we're working with.
+     * @param middle The middle array index of the subarray we're working with.
+     * @param high The highest index of the subarray we're working with.
+     */
+    public static void merge(DateRecord[] records, DateRecord[] resultRecords, int low, int middle, int high) {
+
+        int half1Iterator = low;
+        int half2Iterator = middle + 1;
+        int combinedListIterator = low;
+
+        //Loop through and compare the elements
+        while(half1Iterator <= middle && half2Iterator <= high) {
+            if(records[half1Iterator].getNumericalDate() <= records[half2Iterator].getNumericalDate()) {
+                resultRecords[combinedListIterator] = records[half1Iterator];
+
+                //Moved out half1 element, bump up the iterators for that
+                half1Iterator++;
+            } else {
+                resultRecords[combinedListIterator] = records[half2Iterator];
+
+                //Moved out half2 element, bump up the iterators for that
+                half2Iterator++;
+            }
+
+            //No matter what we used this guy, so bump him up out here
+            combinedListIterator++;
+        }
+
+        //One of the lists has been totally added, handle whichever the other is
+        while(half1Iterator <= middle) {
+            resultRecords[combinedListIterator] = records[half1Iterator];
+
+            half1Iterator++;
+            combinedListIterator++;
+        }
+
+        while(half2Iterator <= high) {
+            resultRecords[combinedListIterator] = records[half2Iterator];
+
+            half2Iterator++;
+            combinedListIterator++;
+        }
+
+        //Copy the sorted elements into the original array
+        for(combinedListIterator = low; combinedListIterator <= high; combinedListIterator++) {
+            records[combinedListIterator] = resultRecords[combinedListIterator];
+        }
+    }
+
+    /**
+     * The one and only quick sort!  Most of the work happens over in partition(StockRecord[], int, int).  Takes an array, picks a random pivot to compare
+     * elements to, then partitions around such that everything before the pivot is less than it and everything
+     * after it is greater than it.  Send back the bound of the lower half of the array to the pivot then run quicksort again on the upper and lower
+     * halves of the array around that pivot until everything's sorted.
      * @param records Array of StockRecord objects to sort.
      * @param startPosition The start of the portion of the array being sorted.
      * @param endPosition The last position of the portion of the array being sorted.
@@ -26,7 +112,7 @@ public class Sorting {
 
     /**
      * Followed the pseudocode here as a base: <a href="https://www.tutorialspoint.com/quicksort-using-random-pivoting">...</a>
-     * This version picks a random pivot.
+     * Picks a random pivot, then puts everything less than it before the pivot and everything greater than it after the pivot.
      * @param records The StockRecords to sort.
      * @param startPosition The portion of the array to start at
      * @param endPosition The portion of the array to end at,
@@ -58,7 +144,12 @@ public class Sorting {
         return lowerBoundMarker;
     }
 
-    //Pick a number between startPosition and endPosition.
+    /**Pick a number between startPosition and endPosition.
+     * @param records The array being dealt with.
+     * @param startPosition The starting position of the section of the array we're dealing with.
+     * @param endPosition The last position of the section of the array we're dealing with.
+     * @param random The random generator, passed down all the way through so we don't keep regenerating one.
+     */
     //https://stackoverflow.com/questions/5887709/getting-random-numbers-in-java
     private static void pickRandomPivot(DateRecord[] records, int startPosition, int endPosition, Random random) {
         //int newPivotPosition = (int)(Math.random() * (startPosition + endPosition));
