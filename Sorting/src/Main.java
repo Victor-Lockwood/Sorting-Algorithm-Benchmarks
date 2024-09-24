@@ -81,9 +81,7 @@ public class Main {
      * @param csvList The list of the names of CSVs for the given market.
      * @param directoryPath The path to the directory holding the CSVs.
      * @param marketId The market of the stocks being processed.
-     * @return A list of the loaded StockRecord objects for the given market loaded from the CSV.
      */
-    // TODO: Calculate averages after full data load and save to a file.
     public static void loadCsvs(List<String> csvList, String directoryPath, String marketId, boolean verbose, int upperBound) throws IOException {
 
         for(String csv: csvList) {
