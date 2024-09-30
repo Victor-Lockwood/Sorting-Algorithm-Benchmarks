@@ -34,6 +34,12 @@ public class Sorting {
         merge(records, workingArray, low, middle, high);
     }
 
+    public static long timedMergeSort(DateRecord[] records, DateRecord[] workingArray) {
+        long startTime = System.nanoTime();
+        Sorting.mergeSort(records, workingArray, 0 , records.length - 1);
+        return System.nanoTime() - startTime;
+    }
+
     /**
      * The actual merging happens here.  Take our two subarrays (marked by positions "low", "middle" and "high"
      * and put them in sorted order in the result array.  Then, copy the elements of the results array
@@ -109,6 +115,18 @@ public class Sorting {
             // Run quickSort on the upper half of the array (all values greater than the pivot selected in partition)
             quickSort(records, boundaryPosition + 1, endPosition, random);
         }
+    }
+
+    /**
+     * Return the elapsed time of a quicksort run.
+     * @param records
+     * @param random
+     * @return
+     */
+    public static long timedQuicksort(DateRecord[] records, Random random) {
+        long startTime = System.nanoTime();
+        Sorting.quickSort(records, 0, records.length - 1, random);
+        return System.nanoTime() - startTime;
     }
 
     /**
@@ -194,95 +212,113 @@ public class Sorting {
     }
 
     /**
-     * Run QuickSort on randomized, sorted and reversed lists.
-     * @param records DateRecord objects to be sorted.
+     * Run insertion sort and get the time taken to run.
+     * @param records DateRecord objects to sort.
+     * @return The time elapsed.
      */
-    public static void MergeSortAllCases(DateRecord[] records, String trial) throws IOException {
-        System.out.println("\n** MERGE SORT - " + trial + " **");
-
-        // Randomized array for insertion sort
-        Collections.shuffle(Arrays.asList(records));
-
-        System.out.println("Running on randomized data - full set.");
-
-        DateRecord[] workingArray = new DateRecord[records.length];
-        int lastPosition = records.length - 1;
-
-        Random random = new Random();
-
+    public static long timedInsertionSort(DateRecord[] records) {
         long startTime = System.nanoTime();
-        Sorting.mergeSort(records, workingArray, 0 , lastPosition);
-        long elapsed = System.nanoTime() - startTime;
-
-        System.out.println("Merge sort complete.");
-
-        if(Sorting.validateRecords(records)) {
-            System.out.println("Sort validation successful.");
-        } else {
-            System.out.println("Sort validation failed.");
-        }
-        OutputHandler.dumpSortedOutput(records, "MergeSort", "randomized-" + trial, elapsed);
-
-        //Clear working array
-        for(int i = 0; i <= lastPosition; i++) workingArray[i] = null;
-
-        // Already sorted array for merge sort
-        System.out.println("\nRunning merge sort on already sorted list.");
-
-        startTime = System.nanoTime();
-        Sorting.mergeSort(records, workingArray, 0 , lastPosition);
-        elapsed = System.nanoTime() - startTime;
-
-        System.out.println("Merge sort complete.");
-
-        if(Sorting.validateRecords(records)) {
-            System.out.println("Sort validation successful.");
-        } else {
-            System.out.println("Sort validation failed.");
-        }
-        OutputHandler.dumpSortedOutput(records, "MergeSort", "sorted-" + trial, elapsed);
-
-        //Clear working array
-        for(int i = 0; i <= lastPosition; i++) workingArray[i] = null;
-
-        // Reversed list
-        Collections.reverse(Arrays.asList(records));
-
-        System.out.println("\nRunning quick sort on reversed list.");
-
-        startTime = System.nanoTime();
-        Sorting.mergeSort(records, workingArray, 0 , lastPosition);
-        elapsed = System.nanoTime() - startTime;
-
-        System.out.println("Merge sort complete.");
-
-        if(Sorting.validateRecords(records)) {
-            System.out.println("Sort validation successful.");
-        } else {
-            System.out.println("Sort validation failed.");
-        }
-        OutputHandler.dumpSortedOutput(records, "MergeSort", "reversed-" + trial, elapsed);
+        Sorting.insertionSort(records);
+        return System.nanoTime() - startTime;
     }
 
     /**
      * Run QuickSort on randomized, sorted and reversed lists.
      * @param records DateRecord objects to be sorted.
      */
-    public static void QuickSortAllCases(DateRecord[] records, String trial) throws IOException {
-        System.out.println("\n** QUICK SORT - " + trial + " **");
+    public static void MergeSortAllCases(DateRecord[] records, String trial, int numberOfRuns) throws IOException {
+        System.out.println("\n** MERGE SORT - " + trial + " **");
 
         // Randomized array for insertion sort
-        Collections.shuffle(Arrays.asList(records));
 
         System.out.println("Running on randomized data - full set.");
 
+        DateRecord[] workingArray = new DateRecord[records.length];
+        long aggregateTime = 0;
         int lastPosition = records.length - 1;
+
+        for(int i = 0; i < numberOfRuns; i++) {
+            Collections.shuffle(Arrays.asList(records));
+            for(int j = 0; j <= lastPosition; j++) workingArray[i] = null;
+
+            aggregateTime += timedMergeSort(records, workingArray);
+        }
+
+        System.out.println("Merge sort complete.");
+
+        if(Sorting.validateRecords(records)) {
+            System.out.println("Sort validation successful.");
+        } else {
+            System.out.println("Sort validation failed.");
+        }
+        OutputHandler.dumpSortedOutput(records, "MergeSort", "randomized-" + numberOfRuns + "runs", ((double) aggregateTime / numberOfRuns));
+
+        // Already sorted array for merge sort
+        System.out.println("\nRunning merge sort on already sorted list.");
+
+        aggregateTime = 0;
+        for(int i = 0; i< numberOfRuns; i++) {
+            for(int j = 0; j <= lastPosition; j++) workingArray[i] = null;
+
+            aggregateTime += timedMergeSort(records, workingArray);
+        }
+
+        System.out.println("Merge sort complete.");
+
+        if(Sorting.validateRecords(records)) {
+            System.out.println("Sort validation successful.");
+        } else {
+            System.out.println("Sort validation failed.");
+        }
+        OutputHandler.dumpSortedOutput(records, "MergeSort", "sorted-" + numberOfRuns + "runs", (double) (aggregateTime / numberOfRuns));
+
+        // Reversed list
+
+
+        System.out.println("\nRunning quick sort on reversed list.");
+
+        aggregateTime = 0;
+
+        for(int i = 0; i < numberOfRuns; i++) {
+            for(int j = 0; j <= lastPosition; j++) workingArray[i] = null;
+
+            Collections.reverse(Arrays.asList(records));
+            aggregateTime += timedMergeSort(records, workingArray);
+        }
+
+        System.out.println("Merge sort complete.");
+
+        if(Sorting.validateRecords(records)) {
+            System.out.println("Sort validation successful.");
+        } else {
+            System.out.println("Sort validation failed.");
+        }
+        OutputHandler.dumpSortedOutput(records, "MergeSort", "reversed-" + numberOfRuns + "runs", (double) (aggregateTime/numberOfRuns));
+    }
+
+    /**
+     * Run QuickSort on randomized, sorted and reversed lists.
+     * @param records DateRecord objects to be sorted.
+     */
+    public static void QuickSortAllCases(DateRecord[] records, String trial, int numberOfRuns) throws IOException {
+        System.out.println("\n** QUICK SORT - " + trial + " **");
+
+        // Randomized array for insertion sort
+
+        long startTime;
+        long aggregateTime = 0;
+
+        int lastPosition = records.length - 1;;
         Random random = new Random();
 
-        long startTime = System.nanoTime();
-        Sorting.quickSort(records, 0, lastPosition, random);
-        long elapsed = System.nanoTime() - startTime;
+        for(int i = 0; i < numberOfRuns; i++) {
+            Collections.shuffle(Arrays.asList(records));
 
+            System.out.println("Running on randomized data - full set.");
+
+            aggregateTime += timedQuicksort(records, random);
+
+        }
         System.out.println("Quick sort complete.");
 
         if(Sorting.validateRecords(records)) {
@@ -290,14 +326,16 @@ public class Sorting {
         } else {
             System.out.println("Sort validation failed.");
         }
-        OutputHandler.dumpSortedOutput(records, "QuickSort", "randomized-" + trial, elapsed);
+
+        OutputHandler.dumpSortedOutput(records, "QuickSort", "randomized-" + numberOfRuns + "runs", ((double) aggregateTime / numberOfRuns));
+        aggregateTime = 0;
 
         // Already sorted array for quick sort
         System.out.println("\nRunning quick sort on already sorted list.");
 
-        startTime = System.nanoTime();
-        Sorting.quickSort(records, 0, lastPosition, random);
-        elapsed = System.nanoTime() - startTime;
+        for(int i = 0; i < numberOfRuns; i++) {
+            aggregateTime += timedQuicksort(records, random);
+        }
 
         System.out.println("Quick sort complete.");
 
@@ -306,16 +344,17 @@ public class Sorting {
         } else {
             System.out.println("Sort validation failed.");
         }
-        OutputHandler.dumpSortedOutput(records, "QuickSort", "sorted-" + trial, elapsed);
+
+        OutputHandler.dumpSortedOutput(records, "QuickSort", "sorted-" + numberOfRuns + "runs", (aggregateTime / numberOfRuns));
 
         // Reversed list
-        Collections.reverse(Arrays.asList(records));
+        aggregateTime = 0;
 
         System.out.println("\nRunning quick sort on reversed list.");
-
-        startTime = System.nanoTime();
-        Sorting.quickSort(records, 0, lastPosition, random);
-        elapsed = System.nanoTime() - startTime;
+        for(int i = 0; i<numberOfRuns; i++) {
+            Collections.reverse(Arrays.asList(records));
+            aggregateTime += timedQuicksort(records, random);
+        }
 
         System.out.println("Quick sort complete.");
 
@@ -324,25 +363,27 @@ public class Sorting {
         } else {
             System.out.println("Sort validation failed.");
         }
-        OutputHandler.dumpSortedOutput(records, "QuickSort", "reversed-" + trial, elapsed);
+
+        OutputHandler.dumpSortedOutput(records, "QuickSort", "reversed-" + numberOfRuns + "runs", ((double) aggregateTime / numberOfRuns));
     }
 
     /**
      * Run InsertionSort on randomized, sorted and reversed lists.
      * @param records StockRecord objects to be sorted.
      */
-    public static void InsertionSortAllCases(DateRecord[] records, String trial) throws IOException {
+    public static void InsertionSortAllCases(DateRecord[] records, String trial, int numberOfRuns) throws IOException {
         System.out.println("\n** INSERTION SORT - " + trial + " **");
 
         // Randomized array for insertion sort
-        Collections.shuffle(Arrays.asList(records));
+
+        long aggregateTime = 0;
 
         System.out.println("Running on randomized data - full set.");
+        for(int i = 0; i < numberOfRuns; i++) {
+            Collections.shuffle(Arrays.asList(records));
+            aggregateTime += Sorting.timedInsertionSort(records);
 
-        long startTime = System.nanoTime();
-        Sorting.insertionSort(records);
-        long elapsed = System.nanoTime() - startTime;
-
+        }
         System.out.println("Insertion sort complete.");
 
         if(Sorting.validateRecords(records)) {
@@ -350,14 +391,17 @@ public class Sorting {
         } else {
             System.out.println("Sort validation failed.");
         }
-        OutputHandler.dumpSortedOutput(records, "InsertionSort", "randomized-" + trial, elapsed);
+
+        OutputHandler.dumpSortedOutput(records, "InsertionSort", "randomized-" + numberOfRuns + "runs", ((double) aggregateTime / numberOfRuns));
 
         // Already sorted array for insertion sort
         System.out.println("\nRunning insertion sort on already sorted list.");
 
-        startTime = System.nanoTime();
-        Sorting.insertionSort(records);
-        elapsed = System.nanoTime() - startTime;
+        aggregateTime = 0;
+
+        for(int i = 0; i < numberOfRuns; i++) {
+            aggregateTime += timedInsertionSort(records);
+        }
 
         System.out.println("Insertion sort complete.");
 
@@ -366,16 +410,18 @@ public class Sorting {
         } else {
             System.out.println("Sort validation failed.");
         }
-        OutputHandler.dumpSortedOutput(records, "InsertionSort", "sorted-" + trial, elapsed);
+
+        OutputHandler.dumpSortedOutput(records, "InsertionSort", "presorted-" + numberOfRuns + "runs", ((double) aggregateTime / numberOfRuns));
 
         // Reversed list
-        Collections.reverse(Arrays.asList(records));
-
+        aggregateTime = 0;
         System.out.println("\nRunning insertion sort on reversed list.");
 
-        startTime = System.nanoTime();
-        Sorting.insertionSort(records);
-        elapsed = System.nanoTime() - startTime;
+        for(int i = 0; i < numberOfRuns; i++) {
+            Collections.reverse(Arrays.asList(records));
+            aggregateTime += timedInsertionSort(records);
+
+        }
 
         System.out.println("Insertion sort complete.");
 
@@ -384,7 +430,8 @@ public class Sorting {
         } else {
             System.out.println("Sort validation failed.");
         }
-        OutputHandler.dumpSortedOutput(records, "InsertionSort", "reversed-" + trial, elapsed);
+
+        OutputHandler.dumpSortedOutput(records, "InsertionSort", "reversed-" + numberOfRuns + "runs", ((double) aggregateTime / numberOfRuns));
     }
 
     /**
@@ -396,21 +443,6 @@ public class Sorting {
 
         for(int i = 0; i < size - 1; i++) {
             if(records[i].getNumericalDate() > records[i + 1].getNumericalDate())
-                return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * Make sure everything's in reverse order
-     * @param records Records to validate.
-     */
-    public static boolean validateRecordsReversed(DateRecord[] records) {
-        int size = records.length;
-
-        for(int i = 0; i < size - 1; i++) {
-            if(records[i].getNumericalDate() < records[i + 1].getNumericalDate())
                 return false;
         }
 

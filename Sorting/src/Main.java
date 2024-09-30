@@ -222,20 +222,20 @@ public class Main {
         DateRecord[] recordsArray1000 = Arrays.copyOfRange(recordsArray, 0, 1000);
         DateRecord[] recordsArray100 = Arrays.copyOfRange(recordsArray, 0, 100);
 
-        Sorting.QuickSortAllCases(recordsArray, "full");
-        Sorting.QuickSortAllCases(recordsArray10000, "10k");
-        Sorting.QuickSortAllCases(recordsArray1000, "1k");
-        Sorting.QuickSortAllCases(recordsArray100, "100");
+        Sorting.QuickSortAllCases(recordsArray, "full", 3);
+        Sorting.QuickSortAllCases(recordsArray10000, "10k", 3);
+        Sorting.QuickSortAllCases(recordsArray1000, "1k", 3);
+        Sorting.QuickSortAllCases(recordsArray100, "100", 3);
 
-        Sorting.MergeSortAllCases(recordsArray, "full");
-        Sorting.MergeSortAllCases(recordsArray10000, "10k");
-        Sorting.MergeSortAllCases(recordsArray1000, "1k");
-        Sorting.MergeSortAllCases(recordsArray100, "100");
+        Sorting.MergeSortAllCases(recordsArray, "full", 3);
+        Sorting.MergeSortAllCases(recordsArray10000, "10k", 3);
+        Sorting.MergeSortAllCases(recordsArray1000, "1k", 3);
+        Sorting.MergeSortAllCases(recordsArray100, "100", 3);
 
-        Sorting.InsertionSortAllCases(recordsArray, "full");
-        Sorting.InsertionSortAllCases(recordsArray10000, "10k");
-        Sorting.InsertionSortAllCases(recordsArray1000, "1k");
-        Sorting.InsertionSortAllCases(recordsArray100, "100");
+        Sorting.InsertionSortAllCases(recordsArray, "full", 3);
+        Sorting.InsertionSortAllCases(recordsArray10000, "10k", 3);
+        Sorting.InsertionSortAllCases(recordsArray1000, "1k", 3);
+        Sorting.InsertionSortAllCases(recordsArray100, "100", 3);
 
         System.out.println("Finished all runs.");
     }

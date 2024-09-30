@@ -23,7 +23,7 @@ public class OutputHandler {
         writer.close();
     }
 
-    public static void dumpSortedOutput(DateRecord[] records, String sortName, String trialName, long timeElapsed) throws IOException {
+    public static void dumpSortedOutput(DateRecord[] records, String sortName, String trialName, double timeElapsed) throws IOException {
         // Thanks, past me!
         // https://github.com/Victor-Lockwood/CSC445-Assignment1/blob/main/NetworkingMeasurement/src/Client/TcpClientMain.java
         String timestamp = String.valueOf(java.time.LocalDateTime.now()).replaceAll(":","");
