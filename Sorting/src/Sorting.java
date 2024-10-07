@@ -198,16 +198,22 @@ public class Sorting {
         //That way we don't call this every time in the loop
         int size = records.length;
 
-        //Count up...
+        //Run through the whole list
         for(int i = 1; i < size; i++) {
-            //... now count down
-            for(int j = i - 1; j >= 0; j--) {
-                //Compare date of the record in slot j with the record in slot j + 1
-                if(records[j].getNumericalDate() > records[j + 1].getNumericalDate()) {
-                    //If slot j's record is greater, swap with slot j + 1's record
-                    swap(records, j, j + 1);
-                }
+
+            //First key to sort
+            DateRecord key = records[i];
+            int j = i - 1;
+
+            //Compare with our already sorted hand
+            while(j >= 0 && records[j].getNumericalDate() > key.getNumericalDate()) {
+                //Shift everything right
+                records[j + 1] = records[j];
+
+                j--;
             }
+
+            records[j + 1] = key;
         }
     }
 
