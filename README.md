@@ -24,8 +24,7 @@ A method is provided to call each sort using randomized, reversed and presorted 
 The `main` method in `Main.java` runs the main script, it is not interactive.  Results are saved in the root directory to `.txt` files.
 
 This program expects CSVs to be loaded into a directory path `stock_market_data/<market name>/csv` in the root directory.  These folders are not provided in the repo.
-
-Data was provided by the professor, and I unfortunately did not include it in this repository.  I am unsure what specific datasets they correspond to.  That said, the program expects:
+Dataset is available [here](https://www.kaggle.com/datasets/paultimothymooney/stock-market-data).  The program expects:
 - A market folder for each market named `forbes2000`, `nasdaq`, `nyse` and `sp500`
 - A CSV for each ticker containing that stock's history in the corresponding market's `csv` folder.  The name of the CSV should be `<ticker>.csv`.
 - The CSV columns to be in the order of: date, low, open, volume, high, close, adjusted close.  The names of the columns do not matter, and the code will automatically skip the header line.
